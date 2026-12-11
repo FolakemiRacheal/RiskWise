@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "RiskWise — Real-Time URL Threat Guard",
+  "version": "1.0.0",
+  "description": "Tracks every clicked link and scans URLs in real time against your RiskWise Django REST Framework threat database.",
+  "permissions": [
+    "webNavigation",
+    "tabs",
+    "storage",
+    "notifications",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "RiskWise Threat Guard"
+  }
+}

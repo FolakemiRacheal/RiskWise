@@ -1,0 +1,6 @@
+{
+  "name": "RiskWise",
+  "description": "Real-time URL threat scanner, link click audit ledger, and browser extension built with a Django REST Framework API architecture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

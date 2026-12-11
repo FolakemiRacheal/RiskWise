@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand: deep "sentinel" teal. One accent colour for actions and focus. */
+  --color-brand-50: #e8f4f3;
+  --color-brand-100: #c9e6e4;
+  --color-brand-600: #0f8a88;
+  --color-brand-700: #0b6e6c;
+  --color-brand-800: #095856;
+  /* Ink: the dark navy used for the sidebar and the scanner console. */
+  --color-ink-700: #16303f;
+  --color-ink-800: #0f2430;
+  --color-ink-900: #0a1a24;
+  /* Paper: a faintly green-grey page background, softer than pure white. */
+  --color-paper: #f3f6f6;
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Visible keyboard focus everywhere (accessibility) */
+:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+/* One deliberate motion: the risk meter fills when a result appears */
+@keyframes meter-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.meter-fill {
+  transform-origin: left;
+  animation: meter-fill 600ms ease-out both;
+}
