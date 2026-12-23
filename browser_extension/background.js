@@ -17,8 +17,27 @@ async function getConfig() {
 
 async function scanUrlWithBackend({ url, source_page_url = '', anchor_text = '' }) {
   const config = await getConfig();
+  url = stripUrlSecrets(url);
+  source_page_url = source_page_url ? stripUrlSecrets(source_page_url) : '';
+  if (!url) {
+    console.warn('RiskWise skipped a scan because the URL could not be sanitized.');
+    return { error: true, should_block: false };
+  }
   if (!config.protectionEnabled) {
     return { skipped: true, should_block: false };
+  }
+
+  function stripUrlSecrets(rawUrl) {
+    try {
+      const url = new URL(rawUrl);
+      url.username = '';
+      url.password = '';
+      url.search = '';
+      url.hash = '';
+      return url.toString();
+    } catch {
+      return '';
+    }
   }
 
   if (allowOnceUrls.has(url)) {

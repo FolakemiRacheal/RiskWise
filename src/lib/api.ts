@@ -12,11 +12,14 @@ import type {
 
 async function requestJson<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
+    ...options,
     headers: {
       'Content-Type': 'application/json',
+      ...(sessionStorage.getItem('riskwiseApiToken')
+        ? { Authorization: `Token ${sessionStorage.getItem('riskwiseApiToken')}` }
+        : {}),
       ...(options?.headers || {}),
     },
-    ...options,
   });
 
   if (!res.ok) {
@@ -24,6 +27,7 @@ async function requestJson<T>(url: string, options?: RequestInit): Promise<T> {
     try {
       const errBody = await res.json();
       if (errBody?.error) message = String(errBody.error);
+      else if (typeof errBody?.detail === 'string') message = errBody.detail;
     } catch {
       // ignore non-json error
     }
@@ -37,7 +41,31 @@ async function requestJson<T>(url: string, options?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+async function requestList<T>(url: string): Promise<T[]> {
+  const response = await requestJson<T[] | { results: T[] }>(url);
+  return Array.isArray(response) ? response : response.results;
+}
+
 export const api = {
+  getAuthToken: () => sessionStorage.getItem('riskwiseApiToken'),
+
+  login: async (username: string, password: string) => {
+    const data = await requestJson<{ token: string }>('/api/auth/token/', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    });
+    sessionStorage.setItem('riskwiseApiToken', data.token);
+    return data;
+  },
+
+  logout: async () => {
+    try {
+      await requestJson<void>('/api/auth/logout/', { method: 'POST' });
+    } finally {
+      sessionStorage.removeItem('riskwiseApiToken');
+    }
+  },
+
   getStats: () => requestJson<DashboardStats>('/api/stats/'),
 
   scanUrl: (payload: ScanRequestPayload) =>
@@ -52,7 +80,7 @@ export const api = {
     if (params?.q) qs.set('q', params.q);
     if (params?.limit) qs.set('limit', String(params.limit));
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return requestJson<ClickedLinkRecord[]>(`/api/links/history/${suffix}`);
+    return requestList<ClickedLinkRecord>(`/api/links/history/${suffix}`);
   },
 
   overrideClickRecord: (id: number) =>
@@ -70,7 +98,7 @@ export const api = {
     if (params?.threat_type && params.threat_type !== 'ALL') qs.set('threat_type', params.threat_type);
     if (params?.q) qs.set('q', params.q);
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return requestJson<ThreatSignature[]>(`/api/threats/${suffix}`);
+    return requestList<ThreatSignature>(`/api/threats/${suffix}`);
   },
 
   createThreat: (payload: {
@@ -98,7 +126,7 @@ export const api = {
     }),
 
   getAlerts: (unacknowledged = false) =>
-    requestJson<SecurityAlert[]>(`/api/alerts/${unacknowledged ? '?unacknowledged=true' : ''}`),
+    requestList<SecurityAlert>(`/api/alerts/${unacknowledged ? '?unacknowledged=true' : ''}`),
 
   acknowledgeAlert: (id: number) =>
     requestJson<SecurityAlert>(`/api/alerts/${id}/acknowledge/`, {

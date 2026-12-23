@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('threatKicker').textContent = `${verdict} · ${threat} · Risk ${score}/100`;
   document.getElementById('blockedUrl').textContent = url;
   document.getElementById('reasonText').textContent = reason;
-  document.getElementById('metaSummary').textContent = `Target host: ${domain} · Action: Blocked before page load`;
+  document.getElementById('metaSummary').textContent = `Target host: ${domain} · Navigation redirected after scanning; the target may have started loading`;
 
   document.getElementById('backBtn').addEventListener('click', () => {
     if (window.history.length > 1) {

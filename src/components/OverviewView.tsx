@@ -20,10 +20,10 @@ interface OverviewViewProps {
 }
 
 const SAMPLE_TEST_URLS = [
-  { label: 'Known Phishing', url: 'https://paypal-secure-verify-account.tk/login' },
-  { label: 'Raw IP Harvester', url: 'http://198.51.100.42/portal/invoice-login.php' },
-  { label: 'Typosquatting', url: 'https://paypa1-resolution-center.com/dispute' },
-  { label: 'Django Docs (Safe)', url: 'https://www.django-rest-framework.org/' },
+  { label: 'Scam link', url: 'https://paypal-secure-verify-account.tk/login' },
+  { label: 'Unusual address', url: 'http://198.51.100.42/portal/invoice-login.php' },
+  { label: 'Look-alike site', url: 'https://paypa1-resolution-center.com/dispute' },
+  { label: 'Safe site', url: 'https://www.django-rest-framework.org/' },
 ];
 
 export function OverviewView({
@@ -74,58 +74,12 @@ export function OverviewView({
 
   return (
     <div className="space-y-6">
-      {/* Metric strip: the coloured left rail tells you the category at a glance */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          {
-            label: 'Links checked',
-            value: stats?.total_links_scanned ?? 0,
-            note: `Average scan ${stats?.avg_scan_duration_ms?.toFixed(1) ?? '0.0'} ms`,
-            rail: 'border-l-brand-600',
-            valueColor: 'text-slate-900',
-          },
-          {
-            label: 'Threats blocked',
-            value: stats?.malicious_blocked ?? 0,
-            note: 'Stopped before the page loaded',
-            rail: 'border-l-red-600',
-            valueColor: 'text-red-700',
-          },
-          {
-            label: 'Warnings shown',
-            value: stats?.suspicious_warned ?? 0,
-            note: 'Flagged as suspicious',
-            rail: 'border-l-amber-500',
-            valueColor: 'text-amber-700',
-          },
-          {
-            label: 'Known threats',
-            value: stats?.active_threat_signatures ?? 0,
-            note: 'Active signatures in the database',
-            rail: 'border-l-slate-400',
-            valueColor: 'text-slate-900',
-          },
-        ].map((m) => (
-          <div
-            key={m.label}
-            className={`bg-white border border-slate-200 border-l-4 ${m.rail} rounded-lg p-5`}
-          >
-            <div className="text-sm font-medium text-slate-600">{m.label}</div>
-            <div className={`mt-2 text-3xl font-display font-bold tabular-nums ${m.valueColor}`}>
-              {loading && !stats ? '—' : m.value}
-            </div>
-            <div className="mt-1 text-xs text-slate-500">{m.note}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Scanner: the one dark, memorable block on an otherwise quiet page */}
       <section className="bg-ink-900 text-white rounded-xl p-6 sm:p-8">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3 mb-6">
           <div>
-            <h2 className="text-xl sm:text-2xl font-display font-bold">Is this link safe?</h2>
+            <h2 className="text-xl sm:text-2xl font-display font-bold">Check before you click</h2>
             <p className="text-sm text-slate-300 mt-1 max-w-xl">
-              Paste any link. RiskWise checks it against known threats and common scam tricks, then saves the result in your history.
+              Paste a link to see if it looks safe or suspicious.
             </p>
           </div>
           <button
@@ -133,7 +87,7 @@ export function OverviewView({
             onClick={() => onNavigateTab('sandbox')}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-300 hover:text-teal-200 whitespace-nowrap shrink-0"
           >
-            Try the click sandbox
+            Try a sample click
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -149,7 +103,7 @@ export function OverviewView({
               type="text"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              placeholder="Paste a link, e.g. https://login-microsoftonline-verify.com/auth"
+              placeholder="Paste or type a link"
               className="w-full h-14 pl-12 pr-4 text-sm font-mono bg-ink-800 border border-white/15 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-400/40 focus:border-teal-400"
             />
           </div>
@@ -163,7 +117,7 @@ export function OverviewView({
         </form>
 
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-          <span>Try an example:</span>
+          <span>Try one:</span>
           {SAMPLE_TEST_URLS.map((item) => (
             <button
               key={item.url}
@@ -232,6 +186,45 @@ export function OverviewView({
         )}
       </section>
 
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {[
+          {
+            label: 'Links checked',
+            value: stats?.total_links_scanned ?? 0,
+            rail: 'border-l-brand-600',
+            valueColor: 'text-slate-900',
+          },
+          {
+            label: 'Risky links found',
+            value: stats?.malicious_blocked ?? 0,
+            rail: 'border-l-red-600',
+            valueColor: 'text-red-700',
+          },
+          {
+            label: 'Needs a closer look',
+            value: stats?.suspicious_warned ?? 0,
+            rail: 'border-l-amber-500',
+            valueColor: 'text-amber-700',
+          },
+          {
+            label: 'Known scams',
+            value: stats?.active_threat_signatures ?? 0,
+            rail: 'border-l-slate-400',
+            valueColor: 'text-slate-900',
+          },
+        ].map((metric) => (
+          <div
+            key={metric.label}
+            className={`bg-white border border-slate-200 border-l-4 ${metric.rail} rounded-lg p-4 sm:p-5`}
+          >
+            <div className="text-xs sm:text-sm font-medium text-slate-600">{metric.label}</div>
+            <div className={`mt-2 text-2xl sm:text-3xl font-display font-bold tabular-nums ${metric.valueColor}`}>
+              {loading && !stats ? '—' : metric.value}
+            </div>
+          </div>
+        ))}
+      </div>
+
       {/* Active Real-Time Threat Alerts */}
       {unackAlerts.length > 0 && (
         <section className="bg-white border border-red-200 rounded-xl overflow-hidden">
@@ -239,7 +232,7 @@ export function OverviewView({
             <div className="flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 text-red-600 shrink-0" />
               <h2 className="text-sm font-semibold text-slate-900">
-                Threat alerts needing review ({unackAlerts.length})
+                Needs your attention ({unackAlerts.length})
               </h2>
             </div>
           </div>
@@ -281,9 +274,6 @@ export function OverviewView({
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
           <div>
             <h2 className="text-base font-semibold text-slate-900">Recent links</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Every link your extension or scanner has checked, newest first.
-            </p>
           </div>
           <button
             type="button"
@@ -318,7 +308,7 @@ export function OverviewView({
               ) : recentLinks.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-10 px-6 text-center text-sm text-slate-500">
-                    Nothing checked yet. Paste a link above to run your first scan.
+                    No links checked yet. Try one above.
                   </td>
                 </tr>
               ) : (

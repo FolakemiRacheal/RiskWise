@@ -42,7 +42,7 @@ SENSITIVE_KEYWORDS = (
 )
 
 TRUSTED_ALLOWLIST_DOMAINS = {
-    "google.com", "github.com", "docs.djangoproject.com", "djangoproject.com",
+    "google.com", "google.co.uk", "github.com", "docs.djangoproject.com", "djangoproject.com",
     "django-rest-framework.org", "python.org", "pypi.org", "developer.mozilla.org",
     "mozilla.org", "microsoft.com", "apple.com", "paypal.com", "amazon.com",
     "coinbase.com", "binance.com", "stripe.com", "okta.com", "dropbox.com",
@@ -77,7 +77,11 @@ def normalize_url(raw_url: str) -> tuple[str, str, str, str, str, str]:
         candidate = "https://" + candidate
 
     parsed = urlparse(candidate)
-    domain = (parsed.hostname or "invalid-url").lower()
+    try:
+        hostname = parsed.hostname
+    except ValueError as exc:
+        raise ValueError("Invalid URL hostname.") from exc
+    domain = (hostname or "invalid-url").lower()
     sha256_url = hashlib.sha256(candidate.encode("utf-8")).hexdigest()
     path_and_query = f"{parsed.path}?{parsed.query}".lower()
     return candidate, domain, sha256_url, parsed.scheme.lower(), parsed.username or "", path_and_query
@@ -89,6 +93,7 @@ def scan_and_record_url(
     source_page_url: str = "",
     anchor_text: str = "",
     client_source: str = "browser_extension",
+    protection_enabled: bool = True,
     auto_block: bool = True,
 ) -> dict:
     start = time.perf_counter()
@@ -213,28 +218,35 @@ def scan_and_record_url(
 
     if not trusted and domain and not is_ipv4:
         sld = labels[-2] if len(labels) >= 2 else domain
-        normalized_sld = sld.replace("0", "o").replace("1", "l").replace("3", "e").replace("5", "s").replace("rn", "m")
-        for brand in PROTECTED_BRANDS:
-            if brand in domain:
-                heuristic_flags.append({
-                    "code": "BRAND_KEYWORD_IMPERSONATION",
-                    "label": "Brand Keyword in Unverified Domain",
-                    "severity": "HIGH",
-                    "points": 35,
-                    "detail": f'Hostname embeds protected brand "{brand}" outside its official domain.',
-                })
-                break
-            if abs(len(normalized_sld) - len(brand)) <= 2 and len(brand) >= 5:
-                dist = _levenshtein(normalized_sld, brand)
-                if 0 < dist <= 2:
+        domain_parts = [part for part in sld.split("-") if part]
+        for domain_part in domain_parts:
+            normalized_part = domain_part.replace("0", "o").replace("1", "l").replace("3", "e").replace("5", "s").replace("rn", "m")
+            brand_match_found = False
+            for brand in PROTECTED_BRANDS:
+                if domain_part == brand:
                     heuristic_flags.append({
-                        "code": "TYPOSQUAT_LOOKALIKE",
-                        "label": "Typosquatting Similarity",
+                        "code": "BRAND_KEYWORD_IMPERSONATION",
+                        "label": "Brand Name on Unverified Domain",
                         "severity": "HIGH",
-                        "points": 45,
-                        "detail": f'Domain label "{sld}" closely resembles "{brand}" (edit distance {dist}).',
+                        "points": 35,
+                        "detail": f'Domain label component "{domain_part}" uses protected brand "{brand}" outside a trusted domain.',
                     })
+                    brand_match_found = True
                     break
+                if abs(len(normalized_part) - len(brand)) <= 2 and len(brand) >= 5:
+                    dist = _levenshtein(normalized_part, brand)
+                    if dist <= 2 and (dist > 0 or domain_part != brand):
+                        heuristic_flags.append({
+                            "code": "TYPOSQUAT_LOOKALIKE",
+                            "label": "Typosquatting Similarity",
+                            "severity": "HIGH",
+                            "points": 45,
+                            "detail": f'Domain label component "{domain_part}" closely resembles "{brand}" (edit distance {dist}).',
+                        })
+                        brand_match_found = True
+                        break
+            if brand_match_found:
+                break
 
     risk_score = max((SEVERITY_POINTS.get(m["severity"], 50) for m in matched_threats), default=0)
     heuristic_sum = sum(f["points"] for f in heuristic_flags)
@@ -251,10 +263,11 @@ def scan_and_record_url(
         verdict = "SAFE"
 
     action_taken = "ALLOWED"
-    if verdict == "MALICIOUS":
-        action_taken = "BLOCKED" if auto_block else "WARNED"
-    elif verdict == "SUSPICIOUS":
-        action_taken = "WARNED"
+    if protection_enabled:
+        if verdict == "MALICIOUS":
+            action_taken = "BLOCKED" if auto_block else "WARNED"
+        elif verdict == "SUSPICIOUS":
+            action_taken = "WARNED"
 
     duration_ms = round((time.perf_counter() - start) * 1000, 2)
 

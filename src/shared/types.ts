@@ -102,13 +102,6 @@ export interface DashboardStats {
   avg_scan_duration_ms: number;
   protection_enabled: boolean;
   auto_block_malicious: boolean;
-  extension_token: string;
-  recent_hourly_counts: Array<{
-    hour: string;
-    safe: number;
-    suspicious: number;
-    malicious: number;
-  }>;
 }
 
 export interface ScanRequestPayload {

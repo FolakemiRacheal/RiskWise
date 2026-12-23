@@ -1,6 +1,14 @@
 from django.db import models
 
 
+class AppSetting(models.Model):
+    key = models.CharField(max_length=64, unique=True)
+    value = models.CharField(max_length=512)
+
+    def __str__(self) -> str:
+        return self.key
+
+
 class ThreatSignature(models.Model):
     MATCH_TYPE_CHOICES = [
         ("exact_domain", "Exact Domain"),

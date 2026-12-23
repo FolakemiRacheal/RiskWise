@@ -77,9 +77,8 @@ export function SetupAndCodeView() {
               <FolderArchive className="w-4 h-4 text-slate-400" />
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Load this unpacked extension into Chrome, Edge, or Brave to intercept every clicked link via{' '}
-              <span className="font-mono text-xs text-slate-800">content.js</span> and{' '}
-              <span className="font-mono text-xs text-slate-800">webNavigation</span>, trigger desktop threat notifications, and block malicious destinations before they load.
+              Load this unpacked extension into Chrome, Edge, or Brave to scan top-level navigations via{' '}
+              <span className="font-mono text-xs text-slate-800">webNavigation</span> and trigger desktop threat notifications. A detected destination is redirected after scanning; it may already have started loading.
             </p>
 
             <div className="pt-2">

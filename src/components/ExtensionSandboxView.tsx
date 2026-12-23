@@ -174,7 +174,7 @@ export function ExtensionSandboxView({
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-      {/* Simulated Browser Tab + Content Script Interception */}
+      {/* Simulated browser navigation scan */}
       <div className="xl:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
         {/* Browser Chrome Address Bar */}
         <div className="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center gap-3">
@@ -212,11 +212,11 @@ export function ExtensionSandboxView({
                 <ShieldAlert className="w-4 h-4" />
                 <span>
                   {browserState.lastScan.record.verdict} · Risk{' '}
-                  {browserState.lastScan.record.risk_score}/100 · Intercepted before page load
+                  {browserState.lastScan.record.risk_score}/100 · Redirected after scanning
                 </span>
               </div>
               <h3 className="text-xl font-display font-semibold text-slate-900">
-                Navigation blocked for your safety
+                Unsafe destination redirected
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed">
                 {browserState.lastScan.record.matched_threats[0]?.description ||
@@ -256,7 +256,7 @@ export function ExtensionSandboxView({
               <div className="flex items-center gap-2.5 text-xs text-emerald-800">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>
-                  RiskWise cleared navigation in{' '}
+                  RiskWise scanned this sample in{' '}
                   <strong className="font-mono tabular-nums">
                     {browserState.lastScan.record.scan_duration_ms.toFixed(2)} ms
                   </strong>{' '}
@@ -282,10 +282,10 @@ export function ExtensionSandboxView({
                 {browserState.lastScan.record.domain}
               </div>
               <h3 className="text-lg font-semibold text-slate-900">
-                Simulated Safe Destination Loaded
+                Simulated Safe Destination
               </h3>
               <p className="text-sm text-slate-600">
-                The click event was captured by content.js, scanned via POST /api/links/scan/, and logged to your persistent click history ledger.
+                This sample URL was scanned via POST /api/links/scan/ and logged to your scan history.
               </p>
             </div>
           </div>
@@ -324,10 +324,10 @@ export function ExtensionSandboxView({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
-                  Interactive Click-Interception Sandbox
+                  Link-Scan Sandbox
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Click any link below to execute the extension interception flow against the live threat database.
+                  Select a sample link to submit it to the live scanner and preview its verdict. The browser extension scans top-level navigations; a redirect may occur after the destination starts loading.
                 </p>
               </div>
             </div>
